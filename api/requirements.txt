@@ -4,4 +4,4 @@ python-dotenv
 aiohttp
 sqlalchemy
 psycopg2-binary
-asyncpg
+asyncpgurllib3==1.26.4
