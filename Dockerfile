@@ -1,20 +1,17 @@
 # syntax=docker/dockerfile:1
 FROM python:3.12-slim
 
-# Python schlank & Logs sofort sichtbar
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
 WORKDIR /app
 
-# Erst Dependencies (bessere Layer-Caches), dann Code
 COPY api/requirements.txt ./requirements.txt
-RUN pip install --no-cache-dir --upgrade pip && \
+RUN pip install --no-cache-dir --upgrade pip setuptools && \
     pip install --no-cache-dir -r requirements.txt
 
 COPY api/ ./api/
 
-# Security: NICHT als root laufen
 RUN useradd --create-home --uid 10001 appuser
 USER appuser
 
