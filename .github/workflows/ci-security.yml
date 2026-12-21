@@ -43,6 +43,7 @@ jobs:
           image-ref: ${{ env.REGISTRY }}/${{ env.IMAGE }}:${{ github.sha }}
           severity: HIGH,CRITICAL
           ignore-unfixed: true
+          trivyignores: .trivyignore
           exit-code: '1'
 
       # Push - nur auf main (nicht bei Pull Requests)
