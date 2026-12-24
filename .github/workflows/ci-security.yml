@@ -62,3 +62,32 @@ jobs:
           docker push $REGISTRY/$IMAGE:${{ github.sha }}
           docker tag $REGISTRY/$IMAGE:${{ github.sha }} $REGISTRY/$IMAGE:latest
           docker push $REGISTRY/$IMAGE:latest
+
+  # Deploy-Job: automatischer Rollout ins AKS.
+  # Laeuft nur auf main und nur, wenn Build + alle Security-Gates gruen waren.
+  deploy:
+    needs: build-security-push
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup kubectl
+        uses: azure/setup-kubectl@v4
+
+      - name: Kubeconfig aus Secret laden
+        run: |
+          mkdir -p ~/.kube
+          echo "${{ secrets.KUBE_CONFIG }}" | base64 -d > ~/.kube/config
+          chmod 600 ~/.kube/config
+
+      - name: Deploy ins AKS (neues Image ausrollen)
+        run: |
+          sed "s|IMAGE_TAG|${{ github.sha }}|g" k8s/deployment.yaml | kubectl apply -f -
+          kubectl apply -f k8s/configmap.yaml
+          kubectl apply -f k8s/service.yaml
+          kubectl apply -f k8s/hpa.yaml
+          kubectl rollout status deployment/learningsteps --timeout=180s
+          echo "=== Service / Public IP ==="
+          kubectl get svc learningsteps -o wide
