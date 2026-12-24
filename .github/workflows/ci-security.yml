@@ -25,12 +25,13 @@ jobs:
           curl -sSfL https://raw.githubusercontent.com/trufflesecurity/trufflehog/main/scripts/install.sh | sh -s -- -b /usr/local/bin
           trufflehog git file://. --only-verified --fail
 
-      # IaC-Scan - informativ sichtbar im Log
-      - name: IaC scan (checkov)
-        uses: bridgecrewio/checkov-action@master
-        with:
-          directory: terraform/
-          soft_fail: true
+      # Gate 3: IaC-Scan (checkov) - BLOCKIEREND
+      # Bekannte, bewusst akzeptierte Altlasten sind in
+      # terraform/.checkov.baseline eingefroren. Nur NEUE Fehlkonfigurationen
+      # (nicht in der Baseline) lassen diesen Schritt - und damit die Pipeline -
+      # fehlschlagen.
+      - name: IaC scan (checkov - blocking gate)
+        run: pipx run checkov -d terraform/ --baseline terraform/.checkov.baseline --compact
 
       # Build
       - name: Build image
