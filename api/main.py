@@ -14,7 +14,7 @@ load_dotenv()
 # 3. Add console handler
 # 4. Test by adding a log message when the app starts
 
-app = FastAPI(title="LearningSteps API", description="A simple learning journal API for tracking daily work, struggles, and intentions")
+app = FastAPI(title="LearningSteps API v1.1 - Auto-Deploy", description="A simple learning journal API for tracking daily work, struggles, and intentions")
 app.include_router(journal_router)
 
 
